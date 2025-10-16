@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tic Tac Toe — X va O o‘yini</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background-image:linear-gradient(45deg,#ff3945,#ffb703);
+      font-family:"Montserrat",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:#fff
+    }
+    h1{letter-spacing:.5px;text-shadow:0 3px 10px rgba(0,0,0,.25)}
+    .wrap{margin-top:16px;display:flex;flex-direction:column;gap:14px;align-items:center}
+    .board{
+      display:grid;gap:10px;
+      grid-template-columns:repeat(3,min(100px,22vw));
+      grid-auto-rows:min(100px,22vw);
+      padding:10px;border-radius:16px;background:rgba(255,255,255,.1);
+      box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(6px)
+    }
+    .box{
+      display:flex;align-items:center;justify-content:center;
+      font-size:clamp(38px,11vw,64px);font-weight:700;color:#111;
+      background:#fff;border:3px solid #111;border-radius:14px;
+      transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+      user-select:none;cursor:pointer
+    }
+    .box:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.25);background:#eaf6ff}
+    .box.won{background:#c8ffc8 !important;border-color:#1a7f1a !important}
+    .panel{display:flex;gap:10px;align-items:center}
+    .badge{
+      padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.25);
+      font-weight:700
+    }
+    button{
+      padding:10px 16px;border:0;border-radius:12px;background:#111;color:#fff;
+      font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25);transition:.15s
+    }
+    button:hover{transform:translateY(-1px)}
+    footer{position:fixed;bottom:10px;font-size:12px;opacity:.8}
+  </style>
+</head>
+<body>
+  <h1>X va O o‘yini</h1>
+
+  <div class="wrap">
+    <div class="panel">
+      <div id="turn" class="badge">Navbat: <span>X</span></div>
+      <div id="status" class="badge">Boshlang!</div>
+      <button id="restart">Qayta boshlash</button>
+    </div>
+
+    <div class="board" id="board">
+      <div class="box" data-i="0"></div>
+      <div class="box" data-i="1"></div>
+      <div class="box" data-i="2"></div>
+      <div class="box" data-i="3"></div>
+      <div class="box" data-i="4"></div>
+      <div class="box" data-i="5"></div>
+      <div class="box" data-i="6"></div>
+      <div class="box" data-i="7"></div>
+      <div class="box" data-i="8"></div>
+    </div>
+  </div>
+
+
+
+  <script>
+    const boxes = [...document.querySelectorAll('.box')];
+    const statusEl = document.getElementById('status');
+    const turnEl = document.querySelector('#turn span');
+    const restartBtn = document.getElementById('restart');
+
+    let turn = 'X';
+    let movesLeft = 9;
+    let gameOver = false;
+
+    const wins = [
+      [0,1,2],[3,4,5],[6,7,8], // qatorlar
+      [0,3,6],[1,4,7],[2,5,8], // ustunlar
+      [0,4,8],[2,4,6]          // diagonal
+    ];
+
+    function setTurn(next){
+      turn = next;
+      turnEl.textContent = turn;
+    }
+
+    function getWinner(){
+      for(const [a,b,c] of wins){
+        const va = boxes[a].textContent;
+        const vb = boxes[b].textContent;
+        const vc = boxes[c].textContent;
+        if(va && va === vb && vb === vc){
+          boxes[a].classList.add('won');
+          boxes[b].classList.add('won');
+          boxes[c].classList.add('won');
+          return va; // 'X' yoki 'O'
+        }
+      }
+      return null;
+    }
+
+    function handleClick(e){
+      if(gameOver) return;
+      const cell = e.currentTarget;
+      if(cell.textContent) return;
+
+      cell.textContent = turn;
+      movesLeft--;
+
+      const winner = getWinner();
+      if(winner){
+        gameOver = true;
+        statusEl.textContent = `${winner} g‘olib!`;
+        setTimeout(()=>alert(`${winner} g‘olib bo‘ldi!`), 10);
+        return;
+      }
+
+      if(movesLeft === 0){
+        gameOver = true;
+        statusEl.textContent = 'Durrang!';
+        setTimeout(()=>alert('Durrang!'), 10);
+        return;
+      }
+
+      setTurn(turn === 'X' ? 'O' : 'X');
+      statusEl.textContent = 'O‘yin davom etmoqda…';
+    }
+
+    function resetGame(){
+      boxes.forEach(b=>{
+        b.textContent='';
+        b.classList.remove('won');
+      });
+      movesLeft = 9;
+      gameOver = false;
+      setTurn('X');
+      statusEl.textContent = 'Boshlang!';
+    }
+
+    boxes.forEach(b => b.addEventListener('click', handleClick));
+    restartBtn.addEventListener('click', resetGame);
+  </script>
+</body>
+</html>
